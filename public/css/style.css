@@ -1,0 +1,573 @@
+/* ============================================================
+ * 户部 - 全局样式
+ *
+ * 设计语言：
+ *   - 液态玻璃（灵感来自 rdev/liquid-glass-react，MIT；本工程以原生 CSS 复刻
+ *     该视觉效果，未引入其软件组件，亦未拷贝其源码）。
+ *   - 玻璃颜色默认淡紫色，由外往内渐变变淡。颜色、是否渐变、是否启用玻璃可由
+ *     设置覆盖（见 --hubu-glass-on / --hubu-glass-color / --hubu-glass-gradient）。
+ *
+ * 按钮动效：
+ *   - From Uiverse.io by mishary_5473 — https://uiverse.io/mishary_5473/gentle-robin-87
+ *     按 Uiverse.io 使用条款保留作者署名。
+ * ============================================================ */
+
+:root {
+  --hubu-bg: #0f3d2e;
+  --hubu-bg2: #0a2a20;
+  --hubu-fg: #f5efe0;
+  --hubu-accent: #e4b75f;
+  --hubu-border: #1f5a44;
+  --hubu-error: #c14a4a;
+
+  /* ---- 液态玻璃：可由设置覆盖 ---- */
+  /* 是否启用液态玻璃（设置中可关闭，关闭时退化为半透明暗板） */
+  --hubu-glass-on: 1;
+  /* 玻璃染料颜色（HEX / rgba / "transparent"）。默认淡紫 */
+  --hubu-glass-color: rgba(180, 140, 240, 0.45);
+  /* 是否渐变（1/0） */
+  --hubu-glass-gradient: 1;
+  /* 玻璃强度：开启时 backdrop-filter 模糊半径 */
+  --hubu-glass-blur: 18px;
+  /* 是否开启动画 */
+  --hubu-anim-on: 1;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, sans-serif;
+  background: var(--hubu-bg);
+  color: var(--hubu-fg);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app { position: absolute; inset: 0; }
+
+/* ============================================================
+ * 液态玻璃通用类（.hubu-glass）
+ *
+ * 该类带"由外往内渐变变淡"的颜色叠加。当 --hubu-glass-on=0 时，
+ * 只保留半透明底板，不再渲染 backdrop-filter 与模糊，等于关闭液态玻璃。
+ *
+ * 颜色叠加使用 radial-gradient 实现"外圈深、中心淡"的渐变。
+ * ============================================================ */
+.hubu-glass {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  background-color:
+    color-mix(in srgb, var(--hubu-glass-color) 35%, rgba(20, 20, 30, 0.35));
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.hubu-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--hubu-glass-color) 0%, transparent) 0%,
+    color-mix(in srgb, var(--hubu-glass-color) 60%, transparent) 75%,
+    color-mix(in srgb, var(--hubu-glass-color) 95%, transparent) 100%
+  );
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+/* 启用液态玻璃（默认）时再叠加模糊层 */
+.glass-enabled .hubu-glass,
+.hubu-glass.is-glass {
+  -webkit-backdrop-filter: blur(var(--hubu-glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--hubu-glass-blur)) saturate(160%);
+  background-color: color-mix(in srgb, var(--hubu-glass-color) 18%, rgba(20, 20, 30, 0.25));
+}
+/* 关闭渐变（仅在颜色叠加时使用，不再做径向渐变） */
+.no-gradient .hubu-glass::before { display: none; }
+/* 关闭液态玻璃（设置 --hubu-glass-on:0 时由 JS 加上 .glass-off 类照顾） */
+.glass-off .hubu-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(15, 30, 25, 0.85);
+}
+.glass-off .hubu-glass::before { display: none; }
+
+/* ============================================================
+ * 按钮 — From Uiverse.io by mishary_5473
+ * 通用 .hubu-anim-btn（用于一切按钮）
+ * ============================================================ */
+/* From Uiverse.io by mishary_5473 */
+.hubu-anim-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 36px;
+  border: 4px solid;
+  border-color: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  background-color: inherit;
+  border-radius: 100px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 0 0 2px #622bff;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* From Uiverse.io by mishary_5473 */
+.hubu-anim-btn svg {
+  position: absolute;
+  width: 24px;
+  fill: #fff;
+  z-index: 9;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* From Uiverse.io by mishary_5473 */
+.hubu-anim-btn .arr-1 { right: 16px; }
+.hubu-anim-btn .arr-2 { left: -25%; }
+.hubu-anim-btn .circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background-color: #622bff;
+  border-radius: 50%;
+  opacity: 0;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.hubu-anim-btn .text {
+  position: relative;
+  z-index: 1;
+  transform: translateX(-12px);
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.hubu-anim-btn:hover {
+  box-shadow: 0 0 0 12px transparent;
+  color: #fff;
+  border-radius: 12px;
+}
+.hubu-anim-btn:hover .arr-1 { right: -25%; }
+.hubu-anim-btn:hover .arr-2 { left: 16px; }
+.hubu-anim-btn:hover .text { transform: translateX(12px); }
+.hubu-anim-btn:hover svg { fill: #fff; }
+.hubu-anim-btn:active {
+  scale: 0.95;
+  box-shadow: 0 0 0 4px #622bff;
+}
+.hubu-anim-btn:hover .circle {
+  width: 220px;
+  height: 220px;
+  opacity: 1;
+}
+/* 关闭动画时禁用过渡，保持基本外观 */
+.no-anim .hubu-anim-btn,
+.no-anim .hubu-anim-btn svg,
+.no-anim .hubu-anim-btn .circle,
+.no-anim .hubu-anim-btn .text {
+  transition: none !important;
+}
+.hubu-anim-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ============================================================
+ * 开始页
+ * ============================================================ */
+.hubu-intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+.hubu-intro-inner {
+  max-width: 640px;
+  padding: 36px 32px;
+}
+.hubu-intro h1 {
+  font-size: 48px;
+  margin: 16px 0 4px;
+  letter-spacing: 4px;
+  color: var(--hubu-accent);
+}
+.hubu-intro-sub { margin: 0 0 32px; opacity: 0.8; }
+.hubu-intro-tip {
+  margin-top: 24px;
+  padding: 16px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ============================================================
+ * 游戏页 - 工具栏
+ * ============================================================ */
+.hubu-game {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.hubu-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+  background: var(--hubu-bg2);
+  border-bottom: 1px solid var(--hubu-border);
+  font-size: 13px;
+  z-index: 30;
+}
+.hubu-toolbar #hubu-provider { opacity: 0.7; }
+.hubu-toolbar #hubu-settings-btn { margin-left: auto; }
+
+/* ============================================================
+ * 游戏页 - 街景与地图舞台（街景全屏，地图缩小悬浮右下）
+ * ============================================================ */
+.hubu-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.hubu-street {
+  position: absolute;
+  inset: 0;
+  background: #111;
+  overflow: hidden;
+}
+
+/* 地图悬浮容器：默认右下角小长方形 */
+.hubu-map-wrap {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 22vw;
+  min-width: 220px;
+  max-width: 360px;
+  height: 18vh;
+  min-height: 130px;
+  max-height: 240px;
+  border-radius: 16px;
+  z-index: 20;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease;
+  overflow: hidden;
+  user-select: none;
+}
+/* 鼠标移入：放大到 3/5 屏宽 × 3/5 屏高 = 9/25 屏大小 */
+.hubu-map-wrap:hover {
+  width: 60vw;
+  height: 60vh;
+  z-index: 25;
+}
+.hubu-map {
+  width: 100%;
+  height: 100%;
+  background: #d5e7d5;
+  border-radius: inherit;
+}
+
+/* 结果面板：固定在地图下方/右侧 */
+.hubu-result {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  max-width: 360px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  display: none;
+  font-size: 14px;
+  line-height: 1.6;
+  z-index: 22;
+}
+.hubu-actions {
+  position: absolute;
+  left: 18px;
+  bottom: 100px;
+  display: flex;
+  gap: 10px;
+  z-index: 22;
+}
+
+/* ============================================================
+ * 指南针
+ * ============================================================ */
+.hubu-compass {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 64px;
+  height: 64px;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+}
+.hubu-compass-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(10, 16, 22, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 6px rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.hubu-compass-needle {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.25s ease-out;
+  transform-origin: center;
+}
+.hubu-compass-n,
+.hubu-compass-s {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 24px;
+  margin-left: -1px;
+  margin-top: -24px;
+  background: linear-gradient(to bottom, #ff4d4d, #ff4d4d 50%, #e8e8e8 50%, #e8e8e8 100%);
+  border-radius: 2px;
+  transform-origin: 50% 100%;
+}
+.hubu-compass-s {
+  margin-top: 0;
+  transform: rotate(180deg);
+  background: linear-gradient(to bottom, #e8e8e8, #e8e8e8 50%, transparent 50%);
+  opacity: 0;
+}
+.hubu-compass-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* ============================================================
+ * 街景加载/错误/结束态
+ * ============================================================ */
+.hubu-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fde;
+  font-size: 14px;
+  background: #1118;
+}
+.hubu-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--hubu-error);
+  padding: 24px;
+  text-align: center;
+  line-height: 1.6;
+}
+.hubu-final {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: rgba(10, 30, 22, 0.86);
+  color: var(--hubu-fg);
+  z-index: 40;
+}
+.hubu-final h2 { color: var(--hubu-accent); }
+.hubu-final-inner { max-width: 420px; padding: 28px 32px; border-radius: 20px; }
+
+/* ============================================================
+ * 设置页
+ * ============================================================ */
+.hubu-settings {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 32px 24px 64px;
+}
+.hubu-settings-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 28px 36px;
+}
+.hubu-settings h2 { color: var(--hubu-accent); margin-top: 0; }
+.hubu-tip { opacity: 0.85; font-size: 13px; line-height: 1.7; }
+
+.hubu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 20px 0;
+}
+/* 每个 API Key 以单独的"液态玻璃"卡片呈现 */
+.hubu-api-card {
+  position: relative;
+  padding: 14px 18px 16px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.hubu-api-card .hubu-api-label {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--hubu-fg);
+}
+.hubu-api-card .hubu-api-hint { opacity: 0.7; font-size: 11px; line-height: 1.5; }
+.hubu-api-card a { color: var(--hubu-accent); }
+.hubu-api-card input,
+.hubu-api-card select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 16, 22, 0.35);
+  color: var(--hubu-fg);
+  font-family: inherit;
+  font-size: 13px;
+  width: 100%;
+}
+.hubu-api-card input:focus,
+.hubu-api-card select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* "设置 API 卡片" 由左滑入并自上而下延时（动画） */
+@keyframes hubu-slide-in {
+  from { transform: translateX(-120%); opacity: 0; }
+  to   { transform: translateX(0);     opacity: 1; }
+}
+.hubu-api-card {
+  /* 默认（带动画） */
+  animation: hubu-slide-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* 不同卡片依次延时（每卡 0.12s 递增） */
+.hubu-api-card:nth-child(1) { animation-delay: 0.05s; }
+.hubu-api-card:nth-child(2) { animation-delay: 0.17s; }
+.hubu-api-card:nth-child(3) { animation-delay: 0.29s; }
+.hubu-api-card:nth-child(4) { animation-delay: 0.41s; }
+.hubu-api-card:nth-child(5) { animation-delay: 0.53s; }
+.hubu-api-card:nth-child(6) { animation-delay: 0.65s; }
+.hubu-api-card:nth-child(7) { animation-delay: 0.77s; }
+.hubu-api-card:nth-child(8) { animation-delay: 0.89s; }
+
+/* 关闭动画：移除滑入延时与起始隐藏 */
+.no-anim .hubu-api-card {
+  animation: none !important;
+  transform: none;
+  opacity: 1;
+}
+
+.hubu-settings-actions {
+  display: flex;
+  gap: 10px;
+  margin: 24px 0 8px;
+}
+.hubu-status {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+/* ============================================================
+ * 启动动画 - 双球进场
+ * ============================================================ */
+@keyframes hubu-ball-expand {
+  0%   { transform: scale(0.6); opacity: 0; }
+  40%  { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes hubu-ball-in-tl {
+  0%   { transform: translate(-140%, -140%) scale(0.4); opacity: 0; }
+  60%  { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes hubu-ball-in-br {
+  0%   { transform: translate(140%, 140%) scale(0.4); opacity: 0; }
+  60%  { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+.hubu-intro-balls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.hubu-ball {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(180, 140, 240, 0.5);
+  box-shadow: 0 0 60px rgba(180, 140, 240, 0.6);
+}
+.hubu-ball-tl {
+  top: 0; left: 0; width: 36vw; height: 36vh;
+  animation: hubu-ball-in-tl 1.2s ease-out both;
+}
+.hubu-ball-br {
+  bottom: 0; right: 0; width: 36vw; height: 36vh;
+  animation: hubu-ball-in-br 1.2s ease-out both;
+}
+.hubu-ball-content-tl {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  animation: hubu-ball-expand 1.0s ease-out 0.7s both;
+  opacity: 0;
+}
+.hubu-ball-content-br {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 100vw; height: 100vh;
+  animation: hubu-ball-expand 1.0s ease-out 0.7s both;
+  opacity: 0;
+}
+/* 关闭动画 */
+.no-anim .hubu-ball-tl,
+.no-anim .hubu-ball-br,
+.no-anim .hubu-ball-content-tl,
+.no-anim .hubu-ball-content-br {
+  animation: none !important;
+  opacity: 1;
+}
+
+/* ============================================================
+ * Leaflet 主题化（液态玻璃 popup）
+ * ============================================================ */
+.leaflet-popup-content-wrapper {
+  background: rgba(20, 30, 25, 0.78);
+  color: var(--hubu-fg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+}
+.leaflet-popup-tip { background: rgba(20, 30, 25, 0.78); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hubu-anim-btn, .hubu-anim-btn svg, .hubu-anim-btn .circle, .hubu-anim-btn .text,
+  .hubu-api-card, .hubu-ball-tl, .hubu-ball-br, .hubu-ball-content-tl, .hubu-ball-content-br {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>户部</title>
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: file: https: http:;
+                 script-src 'self' 'unsafe-inline' 'unsafe-eval' file: data: blob: https: http:;
+                 style-src 'self' 'unsafe-inline' https:;
+                 img-src 'self' data: blob: file: https: http:;
+                 connect-src 'self' file: data: blob: https: http:;
+                 worker-src 'self' blob:;" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Leaflet 地图（CDN） -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Mapillary 官方查看器（可选），未加载时会回退为静态图 -->
+  <script src="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css" />
+</head>
+  <body>
+  <div id="app"><div style="padding:40px;color:#fff;font-size:24px;">加载中… (index.html body 正常渲染)</div></div>
+  <script>
+    window.addEventListener('error', (e) => {
+      window.__hubuErrors = window.__hubuErrors || [];
+      window.__hubuErrors.push((e.error && (e.error.stack || e.error.message)) || e.message || String(e));
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      window.__hubuErrors = window.__hubuErrors || [];
+      window.__hubuErrors.push('rejection: ' + (e.reason && (e.reason.stack || e.reason.message)) || String(e.reason));
+    });
+  </script>
+  <!--
+    前端代码以打包形式 public/bundle.js 引入。
+    之所以不再用 <script type="module" src="./src/main.js"> 直接引用源：
+    Electron 在 file:// 协议下加载页面时，orgin 为 "null"，浏览器对跨文件
+    ES module 的静态 import 会因 CORS 静默拒绝，导致 main.js 不执行、
+    页面只显示深绿背景（即玩家报告的"纯绿屏无 UI"）。打包为同源单文件
+    后该问题彻底消除。
+    （开发者请运行 `npm run bundle` 重新生成 bundle.js）
+  -->
+  <script src="./bundle.js"></script>
+  </body>
+</html>

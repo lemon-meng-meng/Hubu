@@ -1,0 +1,75 @@
+{
+  "name": "hubu",
+  "version": "1.0.0",
+  "description": "户部 - 基于 OSM/Mapillary/Google 的免费图寻游戏",
+  "main": "electron/main.js",
+  "scripts": {
+    "bundle": "node build-scripts/bundle-web.js",
+    "dev:web": "npm run bundle && electron .",
+    "dev:android": "npm run bundle && cap run android",
+    "build:web": "node build-scripts/build-web.js",
+    "dist:linux-deb": "npm run bundle && electron-builder --linux deb",
+    "dist:linux-appimage": "npm run bundle && electron-builder --linux AppImage",
+    "dist:win": "npm run bundle && electron-builder --win portable",
+    "dist:android": "npm run bundle && cap sync && cap build android",
+    "cap:add:android": "cap add android",
+    "cap:sync": "cap sync"
+  },
+  "author": {
+    "name": "lemon",
+    "email": "lemon@example.com"
+  },
+  "homepage": "https://github.com/lemon/hubu",
+  "license": "MPL-2.0",
+  "devDependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3",
+    "esbuild": "^0.28.1"
+  },
+  "build": {
+    "appId": "com.hubu.app",
+    "productName": "户部",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "public/assets/icon.png",
+      "maintainer": "lemon <lemon@example.com>"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "public/assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "户部-Portable-${version}.exe"
+    },
+    "deb": {
+      "depends": [
+        "libsecret-1-0"
+      ],
+      "category": "games",
+      "maintainer": "lemon <lemon@example.com>"
+    }
+  }
+}

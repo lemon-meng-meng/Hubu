@@ -1,0 +1,10 @@
+node_modules/
+dist/
+android/
+ios/
+*.log
+.DS_Store
+.cache/
+# 前端打包产物（由 npm run bundle 生成；不要提交到源码仓库）
+public/bundle.js
+public/bundle.js.map
