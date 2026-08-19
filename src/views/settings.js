@@ -3,6 +3,7 @@
 import { loadKeys, saveKeys } from '../data/kv.js';
 import { PROVIDERS, readyProviders } from '../data/providers.js';
 import { loadUI, saveUI, defaultUI, applyUI, GLASS_COLORS } from '../data/ui.js';
+import { t, setLang, getLang } from '../data/i18n.js';
 
 export async function openSettings(rootEl, onDone) {
   const keys = await loadKeys();
@@ -14,69 +15,63 @@ export async function openSettings(rootEl, onDone) {
   wrap.className = 'hubu-settings';
   wrap.innerHTML = `
     <div class="hubu-settings-inner hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-      <h2>设置 · 数据源 API Key</h2>
-      <p class="hubu-tip">至少配置 1 个即可开局；配置 2 个或更多，引擎会每回合随机选用其一，并在某个源失败时自动回退。</p>
+      <h2>${t('settingsTitle')}</h2>
+      <p class="hubu-tip">${t('settingsTip')}</p>
 
       <div class="hubu-form" id="hubu-api-form">
         <!-- 每个 API 一张独立的液态玻璃卡片，由左滑入并按顺序延时 -->
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">Mapillary Access Token</span>
+          <span class="hubu-api-label">${t('mapillaryToken')}</span>
           <input type="password" id="k-mapillaryToken" placeholder="MLY|..."/>
           <small class="hubu-api-hint">注册开发者获取：<a href="https://www.mapillary.com/dashboard/developers" target="_blank">mapillary.com/dashboard/developers</a></small>
         </label>
 
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">OpenStreetMap 系（可选自定义模板）</span>
-          <input type="text" id="k-osmTemplate" placeholder="https://your-endpoint/random?key={key}  返回 {lat,lng,url}"/>
-          <small class="hubu-api-hint">留空则尝试 KartaView/OpenStreetCam 公开端点（国内可能不稳定，推荐自定义模板）</small>
+          <span class="hubu-api-label">${t('osmTemplate')}</span>
+          <input type="text" id="k-osmTemplate" placeholder="${t('osmTemplatePlaceholder')}"/>
+          <small class="hubu-api-hint">留空则尝试公开端点（国内可能不稳定，推荐自定义模板）</small>
         </label>
 
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">OSM 模板占位 Key</span>
-          <input type="password" id="k-osmKey" placeholder="（若模板使用 {key} 才需要）"/>
+          <span class="hubu-api-label">OSM Key</span>
+          <input type="password" id="k-osmKey" placeholder="${t('osmKeyPlaceholder')}"/>
         </label>
 
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">Google Street View API Key</span>
+          <span class="hubu-api-label">${t('googleKey')}</span>
           <input type="password" id="k-googleKey" placeholder="AIza..."/>
           <small class="hubu-api-hint">国内通常无法直接访问 Google API，备用</small>
         </label>
 
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">地图底图</span>
+          <span class="hubu-api-label">${t('mapTileset')}</span>
           <select id="k-tileset">
             <option value="osm-china">OSM China (tile.openstreetmap.org.cn)</option>
-            <option value="osm">OpenStreetMap 标准</option>
+            <option value="osm">OpenStreetMap Standard</option>
             <option value="osm-cyclreender">CyclOSM</option>
           </select>
-          <small class="hubu-api-hint">国内访问首选 OSM China</small>
+          <small class="hubu-api-hint">${t('tilesetHint')}</small>
         </label>
       </div>
 
       <h3 style="color: var(--hubu-accent); margin-top: 28px;">外观</h3>
       <div class="hubu-form" id="hubu-ui-form">
         <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">开启动画</span>
-          <input type="checkbox" id="ui-animOn" ${ui.animOn ? 'checked' : ''}/>
-          <small class="hubu-api-hint">包含启动双球进场、设置卡片左滑入与按钮悬停态</small>
-        </label>
-
-        <label class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}">
-          <span class="hubu-api-label">启用液态玻璃</span>
+          <span class="hubu-api-label">${t('glassEnable')}</span>
           <input type="checkbox" id="ui-glassOn" ${ui.glassOn ? 'checked' : ''}/>
-          <small class="hubu-api-hint">关闭后界面退化为半透明暗板</small>
+          <small class="hubu-api-hint">${t('glassHint')}</small>
         </label>
 
         <div class="hubu-api-card hubu-glass ${ui.glassOn ? 'is-glass' : ''}" id="ui-glass-options">
-          <span class="hubu-api-label">玻璃颜色</span>
+          <span class="hubu-api-label">${t('glassColor')}</span>
           <select id="ui-glassColor">
             ${GLASS_COLORS.map(c => `<option value="${c.value}" ${c.value === ui.glassColor ? 'selected' : ''}>${c.label}</option>`).join('')}
           </select>
           <small class="hubu-api-hint">默认淡紫；由外往内渐变变淡</small>
 
-          <span class="hubu-api-label" style="margin-top:8px;">是否渐变（外深内淡）</span>
+          <span class="hubu-api-label" style="margin-top:8px;">${t('glassGradient')}</span>
           <input type="checkbox" id="ui-glassGradient" ${ui.glassGradient ? 'checked' : ''}/>
-          <small class="hubu-api-hint">关闭后整面玻璃只用纯色，无径向渐变</small>
+          <small class="hubu-api-hint">${t('glassGradientHint')}</small>
         </div>
       </div>
 
@@ -107,8 +102,8 @@ export async function openSettings(rootEl, onDone) {
     host.appendChild(b);
     return b;
   }
-  const saveBtn = setAButton(wrap.querySelector('#hubu-save'), '保存并返回');
-  const backBtn = setAButton(wrap.querySelector('#hubu-back'), '不保存返回');
+  const saveBtn = setAButton(wrap.querySelector('#hubu-save'), t('saveAndBack'));
+  const backBtn = setAButton(wrap.querySelector('#hubu-back'), t('backWithoutSave'));
 
   // 填充已有 Key
   ['mapillaryToken', 'osmTemplate', 'osmKey', 'googleKey', 'tileset'].forEach(id => {
@@ -125,7 +120,7 @@ export async function openSettings(rootEl, onDone) {
   // 实时预览外观
   function currentUIFromForm() {
     return {
-      animOn: !!wrap.querySelector('#ui-animOn').checked,
+      animOn: 0,
       glassOn: !!wrap.querySelector('#ui-glassOn').checked,
       glassColor: wrap.querySelector('#ui-glassColor').value,
       glassGradient: !!wrap.querySelector('#ui-glassGradient').checked,
@@ -145,7 +140,7 @@ export async function openSettings(rootEl, onDone) {
       opts.style.pointerEvents = newUI.glassOn ? 'auto' : 'none';
     }
   }
-  ['ui-animOn', 'ui-glassOn', 'ui-glassColor', 'ui-glassGradient'].forEach(id => {
+  ['ui-glassOn', 'ui-glassColor', 'ui-glassGradient'].forEach(id => {
     const el = wrap.querySelector('#' + id);
     if (el) el.addEventListener('change', applyPreview);
   });

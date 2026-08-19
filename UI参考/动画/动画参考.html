@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT 形状生长动画</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #1a1a2e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #fff;
+}
+
+h2 { margin-bottom: 20px; font-weight: 400; letter-spacing: 2px; }
+
+/* 幻灯片画布 - 16:9 比例 */
+.stage {
+  position: relative;
+  width: 800px;
+  height: 450px;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+/* 所有形状的基础样式 */
+.shape {
+  position: absolute;
+  background: #5B9BD5;
+  border: 2px solid #4a8ac4;
+}
+
+/* 圆点1 - 左上，固定不动 */
+.dot-tl {
+  left: 5.5%;
+  top: 5.6%;
+  width: 3.6%;
+  height: 6.4%;
+  border-radius: 50%;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+/* 圆点2 - 右下，固定不动 */
+.dot-br {
+  left: 91.1%;
+  top: 89.1%;
+  width: 3.6%;
+  height: 6.4%;
+  border-radius: 50%;
+  animation: pulse 3s ease-in-out infinite 0.5s;
+}
+
+/* 矩形1 - 从左上开始生长，最终铺满 */
+.rect-tl {
+  left: 3.8%;
+  top: 4.0%;
+  width: 5.3%;
+  height: 8.0%;
+  border-radius: 12px;
+  opacity: 0;
+  animation: growTL 8s ease-in-out infinite;
+}
+
+/* 矩形2 - 从右下出现，向左上生长后固定 */
+.rect-br {
+  left: 89.5%;
+  top: 87.5%;
+  width: 5.3%;
+  height: 8.0%;
+  border-radius: 12px;
+  opacity: 0;
+  animation: growBR 8s ease-in-out infinite;
+}
+
+/* 生长动画关键帧 - 左上矩形 */
+@keyframes growTL {
+  0%, 10% { 
+    opacity: 0; 
+    transform: scale(0.3); 
+    transform-origin: top left;
+  }
+  15% { 
+    opacity: 1; 
+    width: 5.3%; 
+    height: 8.0%;
+    left: 3.8%; 
+    top: 4.0%;
+    transform: scale(1);
+  }
+  30% { 
+    width: 11.4%; 
+    height: 17.3%;
+    left: 3.8%; 
+    top: 4.0%;
+  }
+  50% { 
+    width: 27.7%; 
+    height: 30.7%;
+    left: 3.8%; 
+    top: 4.0%;
+  }
+  70% { 
+    width: 60.1%; 
+    height: 60.7%;
+    left: 3.8%; 
+    top: 4.0%;
+  }
+  85%, 100% { 
+    width: 95.9%; 
+    height: 93.2%;
+    left: 1.0%; 
+    top: 1.3%;
+    opacity: 1;
+  }
+}
+
+/* 生长动画关键帧 - 右下矩形 */
+@keyframes growBR {
+  0%, 10% { 
+    opacity: 0; 
+    transform: scale(0.3);
+    transform-origin: bottom right;
+  }
+  15% { 
+    opacity: 1; 
+    width: 5.3%; 
+    height: 8.0%;
+    left: 89.5%; 
+    top: 87.5%;
+    transform: scale(1);
+  }
+  30% { 
+    width: 11.4%; 
+    height: 17.3%;
+    left: 83.3%; 
+    top: 78.0%;
+  }
+  50% { 
+    width: 27.7%; 
+    height: 30.7%;
+    left: 67.1%; 
+    top: 64.7%;
+  }
+  70%, 100% { 
+    width: 27.7%; 
+    height: 30.7%;
+    left: 67.1%; 
+    top: 64.7%;
+    opacity: 1;
+  }
+}
+
+/* 圆点呼吸效果 */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* 时间轴指示器 */
+.timeline {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.frame-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #444;
+  transition: background 0.3s;
+}
+
+.frame-dot.active {
+  background: #5B9BD5;
+  box-shadow: 0 0 8px #5B9BD5;
+}
+
+/* 控制按钮 */
+.controls {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+button {
+  padding: 8px 20px;
+  border: 1px solid #5B9BD5;
+  background: transparent;
+  color: #5B9BD5;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+button:hover {
+  background: #5B9BD5;
+  color: #fff;
+}
+
+.status {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #888;
+  min-height: 20px;
+}
+
+@media (max-width: 900px) {
+  .stage { width: 90vw; height: 50.6vw; }
+}
+</style>
+</head>
+<body>
+
+<h2>🔷 PPT 形状生长动画</h2>
+
+<div class="stage" id="stage">
+  <div class="shape dot-tl"></div>
+  <div class="shape dot-br"></div>
+  <div class="shape rect-tl"></div>
+  <div class="shape rect-br"></div>
+</div>
+
+<div class="timeline" id="timeline">
+  <div class="frame-dot" data-frame="0"></div>
+  <div class="frame-dot" data-frame="1"></div>
+  <div class="frame-dot" data-frame="2"></div>
+  <div class="frame-dot" data-frame="3"></div>
+  <div class="frame-dot" data-frame="4"></div>
+  <div class="frame-dot" data-frame="5"></div>
+</div>
+
+<div class="controls">
+  <button onclick="toggleAnim()">⏯ 播放 / 暂停</button>
+  <button onclick="resetAnim()">↺ 重置</button>
+</div>
+
+<div class="status" id="status">动画循环播放中...</div>
+
+<script>
+const shapes = document.querySelectorAll('.shape');
+const dots = document.querySelectorAll('.frame-dot');
+const statusEl = document.getElementById('status');
+let isPlaying = true;
+
+// 根据动画进度高亮时间轴
+function updateTimeline() {
+  const rectTL = shapes[2];
+  const style = getComputedStyle(rectTL);
+  const anim = rectTL.getAnimations()[0];
+  
+  if (anim) {
+    const progress = (anim.currentTime % 8000) / 8000;
+    const frame = Math.min(5, Math.floor(progress * 6));
+    dots.forEach((d, i) => d.classList.toggle('active', i === frame));
+    
+    const labels = [
+      'Frame 0: 仅有两个锚点圆点',
+      'Frame 1: 两个圆角矩形出现',
+      'Frame 2: 矩形开始生长',
+      'Frame 3: 矩形继续扩展',
+      'Frame 4: 左上矩形加速变大',
+      'Frame 5: 左上矩形铺满画面'
+    ];
+    statusEl.textContent = labels[frame];
+  }
+  requestAnimationFrame(updateTimeline);
+}
+updateTimeline();
+
+function toggleAnim() {
+  shapes.forEach(s => {
+    s.getAnimations().forEach(a => {
+      isPlaying ? a.pause() : a.play();
+    });
+  });
+  isPlaying = !isPlaying;
+}
+
+function resetAnim() {
+  shapes.forEach(s => {
+    s.getAnimations().forEach(a => a.cancel());
+  });
+  // 强制重绘以重新触发动画
+  void document.body.offsetHeight;
+  shapes.forEach(s => {
+    s.style.animation = 'none';
+    void s.offsetHeight;
+    s.style.animation = '';
+  });
+  isPlaying = true;
+}
+</script>
+
+</body>
+</html>

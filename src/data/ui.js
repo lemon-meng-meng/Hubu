@@ -19,7 +19,7 @@ const UI_KEY = 'hubu-ui-v1';
 
 export function defaultUI() {
   return {
-    animOn: 1,            // 是否开启动画
+    animOn: 0,            // 已取消动画
     glassOn: 1,           // 是否启用液态玻璃
     glassColor: 'rgba(180, 140, 240, 0.45)', // 玻璃颜色（或 "transparent" 表示无颜色）
     glassGradient: 1,     // 是否渐变（外深内淡）

@@ -29,16 +29,8 @@ export function createMap(container, opts = {}) {
   L.tileLayer(t.url, { maxZoom: t.maxZoom, attribution: t.attributions || t.attribution }).addTo(map);
   map._hubuLayers = { guess: null, truth: null, line: null, marker: null };
 
-  // 地图在容器尺寸变化时需要 invalidateSize 才能正确重绘。
-  // 在游戏页中，容器（.hubu-map-wrap）会在鼠标 hover 时由 CSS 改变宽高，
-  // 这里通过 ResizeObserver 自动适配，玩家拖入/移出地图时无需手动处理。
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => {
-      try { map.invalidateSize({ animate: false }); } catch (_) {}
-    });
-    ro.observe(container);
-    map._hubuRO = ro;
-  }
+  // 简化：不再使用 ResizeObserver，避免频繁刷新导致卡顿
+  // 如需要手动刷新，可调用 refreshMapSize(map)
   return map;
 }
 

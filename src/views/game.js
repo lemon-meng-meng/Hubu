@@ -27,31 +27,10 @@ export async function startGame(rootEl, keys, opts = {}) {
   applyUI(ui);
 
   rootEl.innerHTML = '';
-  // 启动动画：两个球从对角浮入并放大扩散成主界面
-  const intro = buildIntroAnimation(rootEl, ui);
-  // 动画跑完后再真正渲染游戏舞台；若关闭动画则直接渲染
-  const startupDelay = ui.animOn ? 1450 : 0;
-  const beginGame = () => {
-    intro.remove();
-    const stage = tpl();
-    rootEl.appendChild(stage);
-    bootGame(stage, rootEl, keys, opts, ui);
-  };
-  if (startupDelay > 0) setTimeout(beginGame, startupDelay);
-  else beginGame();
-}
-
-// 启动动画：左上 + 右下双球浮入并放大扩散（液态玻璃紫色默认）。
-// 若 ui.glassOn=0，玻璃不渲染，但保留两个球的圆形扩散效果。
-function buildIntroAnimation(rootEl, ui) {
-  const wrap = document.createElement('div');
-  wrap.className = 'hubu-intro-balls';
-  wrap.innerHTML = `
-    <div class="hubu-ball hubu-ball-tl"></div>
-    <div class="hubu-ball hubu-ball-br"></div>
-  `;
-  rootEl.appendChild(wrap);
-  return wrap;
+  const stage = tpl();
+  rootEl.appendChild(stage);
+  addBottomToolbar(rootEl);
+  bootGame(stage, rootEl, keys, opts, ui);
 }
 
 async function bootGame(stageWrap, rootEl, keys, opts, ui) {
@@ -73,11 +52,9 @@ async function bootGame(stageWrap, rootEl, keys, opts, ui) {
 
   const map = createMap(mapEl, { tileset: opts.tileset || 'osm-china' });
   if (!map) { alert('地图库加载失败'); return; }
+  // 简化：只刷新一次，避免重复刷新导致卡顿
   refreshMapSize(map);
   bindGuessClick(map, () => { updateHud(); refreshMapSize(map); });
-
-  // 一段时间后再次刷新一次，避免 Leaflet 在初始化时容器尺寸为 0
-  setTimeout(() => refreshMapSize(map), 400);
 
   // 指南针
   if (compassHost) compass = createCompass(compassHost);
@@ -206,13 +183,14 @@ function tpl() {
       <div id="hubu-compass-host"></div>
       <div class="hubu-map-wrap hubu-glass is-glass">
         <div id="hubu-map" class="hubu-map"></div>
+        <div class="hubu-map-actions" id="hubu-map-actions"></div>
       </div>
       <div id="hubu-result" class="hubu-result hubu-glass is-glass"></div>
       <div class="hubu-actions"></div>
     </div>
   `;
   // 按钮采用动效按钮（Uiverse by mishary_5473）
-  const actions = wrap.querySelector('.hubu-actions');
+  const actions = wrap.querySelector('#hubu-map-actions');
   const guess = animButton('提交猜测');
   guess.id = 'hubu-guess';
   guess.disabled = true;
@@ -229,4 +207,30 @@ function tpl() {
   toolbar.appendChild(settings);
 
   return wrap;
+}
+
+function addBottomToolbar(rootEl) {
+  // 在应用底部添加语言切换和字体切换按钮（非游戏画布内）
+  if (document.getElementById('hubu-bottom-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'hubu-bottom-bar';
+  bar.style.cssText = 'position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:12px;padding:6px 14px;background:rgba(15,30,25,0.75);backdrop-filter:blur(8px);border-radius:999px;border:1px solid rgba(255,255,255,0.15);font-size:13px;color:#f5efe0;font-family:inherit;user-select:none;';
+  bar.innerHTML = `
+    <button id="hubu-lang-btn" style="background:transparent;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:4px 12px;color:#f5efe0;cursor:pointer;font-family:inherit;font-size:12px;">语言 / Language</button>
+    <button id="hubu-font-btn" style="background:transparent;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:4px 12px;color:#f5efe0;cursor:pointer;font-family:inherit;font-size:12px;">字体 / Font</button>
+  `;
+  document.body.appendChild(bar);
+  document.getElementById('hubu-lang-btn').onclick = () => {
+    const current = window.__hubuLang || 'zh';
+    const next = current === 'zh' ? 'en' : 'zh';
+    window.__hubuLang = next;
+    import('../data/i18n.js').then(({ setLang }) => { setLang(next); window.location.reload(); });
+  };
+  document.getElementById('hubu-font-btn').onclick = () => {
+    const fonts = ['HarmonyOS_Sans_Regular', 'HarmonyOS_Sans_Medium', 'HarmonyOS_Sans_Bold', 'HarmonyOS_Sans_Light', 'HarmonyOS_Sans_Thin', 'HarmonyOS_Sans_Black'];
+    const current = window.__hubuFont || fonts[0];
+    const idx = (fonts.indexOf(current) + 1) % fonts.length;
+    window.__hubuFont = fonts[idx];
+    document.documentElement.style.fontFamily = `"${fonts[idx]}", "HarmonyOS Sans SC", "PingFang SC", sans-serif`;
+  };
 }

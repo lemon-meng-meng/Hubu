@@ -1,0 +1,16 @@
+HarmonyOS Sans Font License
+
+Copyright (c) Huawei Technologies Co., Ltd.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this font software, to deal in the font software without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, and/or sell copies of the font software, and to permit
+persons to whom the font software is furnished to do so, subject to the
+following conditions:
+
+1. The font software must not be modified in a way that misrepresents the
+   original work.
+2. The above copyright notice and this permission notice shall be included
+   in all copies or substantial portions of the font software.
+3. THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

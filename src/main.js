@@ -11,6 +11,7 @@ import { openSettings } from './views/settings.js';
 import { readyProviders } from './data/providers.js';
 import { loadKeys as kvLoad } from './data/kv.js';
 import { loadUI, applyUI } from './data/ui.js';
+import { t, setLang, getLang } from './data/i18n.js';
 
 const rootEl = document.getElementById('app');
 console.error('[hubu] main.js loaded, rootEl=', rootEl);
@@ -19,7 +20,7 @@ console.error('[hubu] main.js loaded, rootEl=', rootEl);
 loadUI().then((ui) => applyUI(ui)).catch((e) => {
   console.warn('[hubu] loadUI fail', e);
   applyUI({
-    animOn: 1, glassOn: 1, glassColor: 'rgba(180, 140, 240, 0.45)', glassGradient: 1,
+    animOn: 0, glassOn: 1, glassColor: 'rgba(180, 140, 240, 0.45)', glassGradient: 1,
   });
 });
 
@@ -64,23 +65,19 @@ function renderNeedConfig() {
   rootEl.innerHTML = `
     <div class="hubu-intro">
       <div class="hubu-intro-inner hubu-glass is-glass">
-        <h1>户部</h1>
-        <p class="hubu-intro-sub">走遍天下，定位一方</p>
-        <p>欢迎来到免费的图寻游戏【户部】。开始前，请先到【设置】中配置至少一个街景数据源的 API。
-           推荐优先配置 <b>Mapillary</b>（注册并获取 access token 即可）；
-           也可接入 OpenStreetMap 系派生街景（Mapilio / KartaView 等）；
-           Google Street View 作为备用。</p>
+        <h1>${t('appTitle')}</h1>
+        <p class="hubu-intro-sub">${t('appSubtitle')}</p>
+        <p>${t('introText')} <br/>${t('mapillaryHint')}</p>
         <div id="hubu-intro-actions" style="margin: 24px 0;"></div>
         <div class="hubu-intro-tip">
-          <b>如何获取 Mapillary Token？</b><br>
-          登陆 Mapillary -> 右上头像 -> Developers -> Register an application ->
-          填写应用名，得到 client access token（格式 MLY|...），粘到设置页对应输入框即可。
+          <b>${t('howToGetToken')}</b><br>
+          ${t('tokenGuide')}
         </div>
       </div>
     </div>
   `;
   const actHost = rootEl.querySelector('#hubu-intro-actions');
-  const goBtn = animButton('前往设置');
+  const goBtn = animButton(t('goToSettings'));
   actHost.appendChild(goBtn);
   goBtn.onclick = () => openSettings(rootEl, tryStart);
 }

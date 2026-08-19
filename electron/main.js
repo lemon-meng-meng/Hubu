@@ -25,6 +25,9 @@ app.commandLine.appendSwitch('use-angle', 'swiftshader');
 app.commandLine.appendSwitch('use-gl', 'swiftshader');
 app.commandLine.appendSwitch('use-vulkan', 'swiftshader');
 app.commandLine.appendSwitch('disable-features', 'DefaultThemeColor,Vulkan');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-features', 'TranslateUI');
 app.allowRendererProcessReuse = true;
 
 let mainWindow;
@@ -102,6 +105,8 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
+      spellcheck: false,
+      enableWebSQL: false,
     },
   });
 
